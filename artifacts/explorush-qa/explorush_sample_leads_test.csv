@@ -1,0 +1,16 @@
+business_name,business_category,email,website,locality,state,country,phone,description,provided_test_confidence_score
+Harbour View Cafe,Cafe,hello@harbourview.example,https://harbourview.example,Vasai West,Maharashtra,India,+91-9000000001,Cafe near the waterfront,92.0
+Konkan Spice Kitchen,Restaurant,contact@konkanspice.example,https://konkanspice.example,Virar West,Maharashtra,India,+91-9000000002,Maharashtrian cuisine,96.0
+Green Bowl Bistro,Restaurant,,https://greenbowl.example,Nalasopara West,Maharashtra,India,+91-9000000003,Vegetarian food,84.0
+The Daily Bean,Cafe,team@dailybean.example,,Vasai East,Maharashtra,India,+91-9000000004,Coffee and snacks,79.0
+Sunset Dine House,Restaurant,,,Virar East,Maharashtra,India,+91-9000000005,Family restaurant,61.0
+Coastal Tiffin Centre,Food Outlet,orders@coastaltiffin.example,https://coastaltiffin.example,Vasai West,Maharashtra,India,+91-9000000006,Local meals and tiffin,89.0
+Urban Crust Pizza,Restaurant,hello@urbancrust.example,https://urbancrust.example,Nalasopara East,Maharashtra,India,+91-9000000007,Pizza and takeaway,88.0
+Mango Leaf Family Restaurant,Restaurant,info@mangoleaf.example,https://mangoleaf.example,Virar West,Maharashtra,India,+91-9000000008,Family dining,94.0
+Morning Filter Coffee,Cafe,,,Vasai East,Maharashtra,India,+91-9000000009,Coffee and breakfast,55.0
+Spice Route Snacks,Food Outlet,contact@spiceroute.example,,Virar East,Maharashtra,India,+91-9000000010,Snacks and quick bites,73.0
+Harbour View Cafe,Cafe,hello@harbourview.example,https://harbourview.example,Vasai West,Maharashtra,India,+91-9000000001,Duplicate row for deduplication test,92.0
+Blue Plate Kitchen,Restaurant,sales@blueplate.example,https://blueplate.example,Nalasopara West,Maharashtra,India,+91-9000000011,Business record with partial details,
+Little Orchard Cafe,Cafe,not-an-email,http://,Vasai West,Maharashtra,India,+91-9000000012,Intentionally invalid contact fields,48.0
+Shree Ganesh Snacks,Food Outlet,,https://ganeshsnacks.example,Virar West,Maharashtra,India,+91-9000000013,Snack counter,81.0
+Westside Dining,Restaurant,bookings@westsidedining.example,https://westsidedining.example,Vasai East,Maharashtra,India,+91-9000000014,Restaurant with full contact details,90.0

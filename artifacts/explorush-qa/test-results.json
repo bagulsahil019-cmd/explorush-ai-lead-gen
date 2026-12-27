@@ -1,0 +1,385 @@
+{
+  "generatedAt": "2026-12-27T14:30:42.123Z",
+  "environment": {
+    "baseUrl": "http://127.0.0.1:3005",
+    "viewport": "1920x1080",
+    "browser": "Google Chrome (Playwright)",
+    "smtpSandbox": "127.0.0.1:2525",
+    "geminiModel": "gemini-3.5-flash-lite",
+    "datasetFile": "artifacts/explorush-qa/explorush_sample_leads_test.csv"
+  },
+  "summary": {
+    "totalUiTests": 38,
+    "passedUiTests": 38,
+    "failedUiTests": 0,
+    "totalApiTests": 6,
+    "passedApiTests": 6,
+    "failedApiTests": 0,
+    "consoleErrors": 1,
+    "pageErrors": 0,
+    "networkFailures": 0,
+    "videosRecorded": 9
+  },
+  "tests": [
+    {
+      "id": "ENV-01",
+      "phase": "Phase 1",
+      "name": "Isolated QA server points strictly to local sandbox SMTP",
+      "status": "PASS",
+      "details": "host=127.0.0.1:2525, gemini=true"
+    },
+    {
+      "id": "UP-01",
+      "phase": "Phase 2",
+      "name": "Upload CSV / Excel File button replaces Add Custom Lead",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "UP-02",
+      "phase": "Phase 2",
+      "name": "Unsupported .txt file rejected with clear error",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "UP-03",
+      "phase": "Phase 2",
+      "name": "Corrupted .xlsx file rejected gracefully",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "UP-04",
+      "phase": "Phase 2",
+      "name": "Excel XLSX upload extracts all 15 records",
+      "status": "PASS",
+      "details": "15/15 extracted"
+    },
+    {
+      "id": "UP-05",
+      "phase": "Phase 2",
+      "name": "All 15 CSV records extracted & preserved",
+      "status": "PASS",
+      "details": "total=15, valid=14, dups=1"
+    },
+    {
+      "id": "UP-06",
+      "phase": "Phase 2",
+      "name": "Duplicate Harbour View Cafe detected",
+      "status": "PASS",
+      "details": "dups=1"
+    },
+    {
+      "id": "UP-07",
+      "phase": "Phase 2",
+      "name": "Invalid email & URL flagged on Little Orchard Cafe",
+      "status": "PASS",
+      "details": "not-an-email, http://"
+    },
+    {
+      "id": "UP-08",
+      "phase": "Phase 2",
+      "name": "Provided test confidence column preserved & NOT blindly trusted",
+      "status": "PASS",
+      "details": "calculated=53, provided=48"
+    },
+    {
+      "id": "UP-09",
+      "phase": "Phase 2",
+      "name": "Dataset card has independent vertical & horizontal scrolling",
+      "status": "PASS",
+      "details": "vScroll=true, hScroll=true"
+    },
+    {
+      "id": "FL-01",
+      "phase": "Phase 3",
+      "name": "Existing Email = With Email filter count",
+      "status": "PASS",
+      "details": "rows=11"
+    },
+    {
+      "id": "FL-02",
+      "phase": "Phase 3",
+      "name": "Existing Email = Without Email filter count",
+      "status": "PASS",
+      "details": "rows=4"
+    },
+    {
+      "id": "FL-03",
+      "phase": "Phase 3",
+      "name": "Existing Website = With Website filter count",
+      "status": "PASS",
+      "details": "rows=11"
+    },
+    {
+      "id": "FL-04",
+      "phase": "Phase 3",
+      "name": "Existing Website = Without Website filter count",
+      "status": "PASS",
+      "details": "rows=4"
+    },
+    {
+      "id": "FL-05",
+      "phase": "Phase 3",
+      "name": "Combined Locality=Vasai West + With Email",
+      "status": "PASS",
+      "details": "rows=4"
+    },
+    {
+      "id": "FL-06",
+      "phase": "Phase 3",
+      "name": "Reset Filters restores full 15-row dataset",
+      "status": "PASS",
+      "details": "rows=15"
+    },
+    {
+      "id": "FL-07",
+      "phase": "Phase 3",
+      "name": "Confidence sorting ascending works accurately",
+      "status": "PASS",
+      "details": "first=48, last=75"
+    },
+    {
+      "id": "FL-08",
+      "phase": "Phase 3",
+      "name": "Confidence sorting descending works accurately",
+      "status": "PASS",
+      "details": "first=75, last=48"
+    },
+    {
+      "id": "FL-09",
+      "phase": "Phase 3",
+      "name": "Confidence breakdown distinguishes syntax validity vs verification",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "LC-01",
+      "phase": "Phase 4",
+      "name": "Create Leads imports 14 unique eligible records (skips duplicate)",
+      "status": "PASS",
+      "details": "total=28, uploaded=14, topLead=Harbour View Cafe (75)"
+    },
+    {
+      "id": "LC-02",
+      "phase": "Phase 4",
+      "name": "Duplicate prevention blocks re-creating same leads",
+      "status": "PASS",
+      "details": "before=28, after=28"
+    },
+    {
+      "id": "LC-03",
+      "phase": "Phase 4",
+      "name": "Created leads persist after full browser refresh",
+      "status": "PASS",
+      "details": "count=28"
+    },
+    {
+      "id": "LC-04",
+      "phase": "Phase 4",
+      "name": "Created leads reflected on Overview dashboard",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "CM-01",
+      "phase": "Phase 5",
+      "name": "Create Campaign persists campaign & links lead ID",
+      "status": "PASS",
+      "details": "Explorush / Konkan Spice Kitchen"
+    },
+    {
+      "id": "CM-02",
+      "phase": "Phase 5",
+      "name": "Auto-redirects to AI Email Generator with prospect loaded",
+      "status": "PASS",
+      "details": "No manual re-selection"
+    },
+    {
+      "id": "EM-01",
+      "phase": "Phase 6",
+      "name": "AI email generated, edited & queued as Pending Approval",
+      "status": "PASS",
+      "details": "source=gemini/fallback, status=Pending Approval"
+    },
+    {
+      "id": "EM-02",
+      "phase": "Phase 6",
+      "name": "Queued email linked to exact campaignId & prospectId",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EQ-01",
+      "phase": "Phase 7",
+      "name": "Pending Approval email blocked from sending workflow",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EQ-02",
+      "phase": "Phase 7",
+      "name": "Real Nodemailer SMTP send accepted by sandbox inbox",
+      "status": "PASS",
+      "details": "hasHtml=true, hasInlineLogo=true"
+    },
+    {
+      "id": "EQ-03",
+      "phase": "Phase 7",
+      "name": "Failed SMTP delivery sets status Failed with error reason",
+      "status": "PASS",
+      "details": "550 Recipient rejected"
+    },
+    {
+      "id": "EQ-04",
+      "phase": "Phase 10",
+      "name": "Real send updates Prospect & Campaign (real vs demo separated)",
+      "status": "PASS",
+      "details": "sentReal=1, sentDemo=0"
+    },
+    {
+      "id": "EQ-05",
+      "phase": "Phase 7",
+      "name": "Reject action marks draft Rejected and blocks sending",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "EQ-06",
+      "phase": "Phase 7",
+      "name": "Schedule action sets Scheduled status with timestamp",
+      "status": "PASS",
+      "details": ""
+    },
+    {
+      "id": "AN-01",
+      "phase": "Phase 8",
+      "name": "Analytics delivery rate computed honestly from 1 real sent / 1 failed = 50.0%",
+      "status": "PASS",
+      "details": "Open/Reply/Conv=Tracking N/A"
+    },
+    {
+      "id": "CR-00",
+      "phase": "Phase 9",
+      "name": "Prospect Overview shows Associated Campaign & Email Sent (Real) status",
+      "status": "PASS",
+      "details": "campaignFound=true"
+    },
+    {
+      "id": "CR-01",
+      "phase": "Phase 9",
+      "name": "Prospect Email History shows Sent (Real), recipient, campaign & Message ID",
+      "status": "PASS",
+      "details": "hasRealEmail=true"
+    },
+    {
+      "id": "CR-02",
+      "phase": "Phase 9",
+      "name": "Prospect Timeline reflects campaign link, approval & real SMTP send",
+      "status": "PASS",
+      "details": "hasTimeline=true"
+    },
+    {
+      "id": "E2E-01",
+      "phase": "Phase 10",
+      "name": "Complete continuous workflow captured real email in sandbox SMTP inbox",
+      "status": "PASS",
+      "details": "capturedTotal=3"
+    }
+  ],
+  "apiTests": [
+    {
+      "name": "POST /api/smtp-verify",
+      "httpStatus": 200,
+      "status": "PASS",
+      "details": "Sandbox SMTP handshake & AUTH succeeded"
+    },
+    {
+      "name": "POST /api/send-email (.example blocked)",
+      "httpStatus": 400,
+      "status": "PASS",
+      "details": "DEMO_RECIPIENT_BLOCKED"
+    },
+    {
+      "name": "POST /api/send-email (invalid recipient)",
+      "httpStatus": 400,
+      "status": "PASS",
+      "details": "INVALID_RECIPIENT"
+    },
+    {
+      "name": "POST /api/audit",
+      "httpStatus": 200,
+      "status": "PASS",
+      "details": "health=67, simulated=true"
+    },
+    {
+      "name": "POST /api/audit (invalid payload)",
+      "httpStatus": 400,
+      "status": "PASS",
+      "details": "Rejected empty payload"
+    },
+    {
+      "name": "POST /api/generate-email (invalid payload)",
+      "httpStatus": 400,
+      "status": "PASS",
+      "details": "Rejected empty payload"
+    }
+  ],
+  "consoleErrors": [
+    {
+      "url": "http://127.0.0.1:3005/find-leads",
+      "text": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ],
+  "pageErrors": [],
+  "networkFailures": [],
+  "videos": [
+    {
+      "file": "01-dashboard-upload.webm",
+      "path": "artifacts/explorush-qa/videos/01-dashboard-upload.webm",
+      "sizeBytes": 7028868
+    },
+    {
+      "file": "02-filtering-confidence.webm",
+      "path": "artifacts/explorush-qa/videos/02-filtering-confidence.webm",
+      "sizeBytes": 6767614
+    },
+    {
+      "file": "03-lead-creation.webm",
+      "path": "artifacts/explorush-qa/videos/03-lead-creation.webm",
+      "sizeBytes": 7341281
+    },
+    {
+      "file": "04-campaign-creation.webm",
+      "path": "artifacts/explorush-qa/videos/04-campaign-creation.webm",
+      "sizeBytes": 3555692
+    },
+    {
+      "file": "05-ai-email-generator.webm",
+      "path": "artifacts/explorush-qa/videos/05-ai-email-generator.webm",
+      "sizeBytes": 3839653
+    },
+    {
+      "file": "06-email-queue.webm",
+      "path": "artifacts/explorush-qa/videos/06-email-queue.webm",
+      "sizeBytes": 8761224
+    },
+    {
+      "file": "07-analytics.webm",
+      "path": "artifacts/explorush-qa/videos/07-analytics.webm",
+      "sizeBytes": 3176213
+    },
+    {
+      "file": "08-prospects-crm.webm",
+      "path": "artifacts/explorush-qa/videos/08-prospects-crm.webm",
+      "sizeBytes": 2539462
+    },
+    {
+      "file": "09-complete-workflow.webm",
+      "path": "artifacts/explorush-qa/videos/09-complete-workflow.webm",
+      "sizeBytes": 19545878
+    }
+  ],
+  "capturedSmtpCount": 3
+}

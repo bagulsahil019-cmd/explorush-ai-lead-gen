@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import {
-  generateMasterPromptEmail,
+  generateMasterPromptEmail as generateMasterPromptEmailOllama,
   type MasterPromptAction,
   type MasterPromptInput,
-} from "@/lib/master-email-prompt";
+} from "@/lib/master-email-prompt-ollama";
 import type { MasterEmailTone } from "@/types";
 
 export const runtime = "nodejs";
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
       ? (body.tone as MasterEmailTone)
       : "Professional";
 
-    const result = await generateMasterPromptEmail({
+    const result = await generateMasterPromptEmailOllama({
       action,
       campaign: body.campaign,
       lead: body.lead,

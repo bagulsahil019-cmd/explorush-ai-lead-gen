@@ -24,6 +24,9 @@ import type {
   Prospect,
   TargetService,
   WebsiteAudit,
+  DiscoveredBusiness,
+  DataConfidenceScore,
+  DiscoverySourceMetadata,
 } from "@/types";
 import {
   createInitialDemoState,
@@ -71,9 +74,11 @@ export interface ToastMessage {
 }
 
 export interface AiStatus {
-  geminiConfigured: boolean;
+  ollamaConfigured: boolean;
+  ollamaReachable: boolean;
+  ollamaError?: string | null;
   model: string;
-  mode: "live-gemini" | "mock-fallback";
+  mode: "live-ollama" | "mock-fallback";
   smtpConfigured: boolean;
   smtpMissing: string[];
   smtpIssues: string[];
@@ -122,6 +127,10 @@ interface AppContextValue {
     confidenceScore?: number;
     sourceDatasetId?: string;
     sourceDatasetName?: string;
+    source?: "manual" | "csv" | "osm";
+    sourceMetadata?: DiscoverySourceMetadata;
+    dataConfidence?: DataConfidenceScore;
+    salesOpportunityScore?: number;
     isUploadedLead?: boolean;
   }) => Prospect;
   addProspectsBatch: (
@@ -147,6 +156,10 @@ interface AppContextValue {
       confidenceScore?: number;
       sourceDatasetId?: string;
       sourceDatasetName?: string;
+      source?: "manual" | "csv" | "osm";
+      sourceMetadata?: DiscoverySourceMetadata;
+      dataConfidence?: DataConfidenceScore;
+      salesOpportunityScore?: number;
     }>
   ) => { created: number; skipped: number; failed: number };
   discoverMoreDemoLeads: () => number;
@@ -163,7 +176,7 @@ interface AppContextValue {
     callToAction: string;
     tone: EmailTone;
     status?: EmailDraftStatus;
-    source: "gemini" | "fallback";
+    source: "ollama" | "fallback";
     model?: string;
     warning?: string;
   }) => EmailDraft;
@@ -175,7 +188,7 @@ interface AppContextValue {
     suggestedService: TargetService;
     masterTone: MasterEmailTone;
     subjectSuggestions?: string[];
-    source: "gemini" | "fallback";
+    source: "ollama" | "fallback";
     model?: string;
     warning?: string;
     isSavedDraft: boolean;
@@ -228,6 +241,9 @@ interface AppContextValue {
   loadFreshDemoData: () => void;
   clearAllData: () => void;
   exportDemoSnapshot: () => string;
+  saveDiscoveredBusinesses: (businesses: DiscoveredBusiness[]) => void;
+  clearDiscoveredBusinesses: () => void;
+  createQualifiedLeadsFromDiscovery: (businessIds: string[], threshold: number) => { created: number; skipped: number; failed: number };
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -263,6 +279,8 @@ const EMPTY_DEMO_STATE: DemoState = {
     defaultTone: "Consultative",
     showDemoBanner: true,
   },
+  discoveredBusinesses: [],
+  discoveryJobs: [],
   lastSavedAt: "2026-01-01T00:00:00.000Z",
 };
 
@@ -272,7 +290,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [toasts, setToasts] = useState<ToastMessage[]>([]);
   const [selectedProspectId, setSelectedProspectId] = useState<string | null>(null);
   const [aiStatus, setAiStatus] = useState<AiStatus>({
-    geminiConfigured: false,
+    ollamaConfigured: false,
+    ollamaReachable: false,
     model: "template-fallback",
     mode: "mock-fallback",
     smtpConfigured: false,
@@ -290,6 +309,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setState({
       ...base,
       prospects: base.prospects.map(enrichProspectSegregation),
+      discoveredBusinesses: base.discoveredBusinesses ?? [],
+      discoveryJobs: base.discoveryJobs ?? [],
     });
     setHydrated(true);
 
@@ -298,7 +319,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       .then((data) => {
         if (data) {
           setAiStatus({
-            geminiConfigured: Boolean(data.geminiConfigured),
+            ollamaConfigured: Boolean(data.ollamaConfigured),
+            ollamaReachable: Boolean(data.ollamaReachable),
+            ollamaError: data.ollamaError ?? null,
             model: data.model || "template-fallback",
             mode: data.mode || "mock-fallback",
             smtpConfigured: Boolean(data.smtpConfigured),
@@ -591,6 +614,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         sourceDatasetId: input.sourceDatasetId,
         sourceDatasetName: input.sourceDatasetName,
         isUploadedLead: input.isUploadedLead,
+        source: input.isUploadedLead ? "csv" : "manual",
         addedAt: new Date().toISOString(),
         lastUpdatedAt: new Date().toISOString(),
         signals,
@@ -659,6 +683,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         confidenceScore?: number;
         sourceDatasetId?: string;
         sourceDatasetName?: string;
+        source?: "manual" | "csv" | "osm";
+        sourceMetadata?: DiscoverySourceMetadata;
+        dataConfidence?: DataConfidenceScore;
+        salesOpportunityScore?: number;
       }>
     ): { created: number; skipped: number; failed: number } => {
       const existingNames = new Set(
@@ -729,7 +757,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             (hasDirectEmail ? 25 : 0) +
             (hasPhone ? 15 : 0) +
             (input.description.trim() ? 15 : 0);
-          const signals = input.sourceDatasetName
+          const signals = input.source === "osm"
+            ? ["Discovered from OpenStreetMap via Overpass"]
+            : input.sourceDatasetName
             ? [`Imported from uploaded dataset: ${input.sourceDatasetName}`]
             : ["Imported from uploaded CSV/Excel file"];
 
@@ -780,7 +810,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             confidenceScore: input.confidenceScore,
             sourceDatasetId: input.sourceDatasetId,
             sourceDatasetName: input.sourceDatasetName,
-            isUploadedLead: true,
+            isUploadedLead: (input.source ?? "csv") === "csv",
+            source: input.source ?? "csv",
+            sourceMetadata: input.sourceMetadata,
+            dataConfidence: input.dataConfidence,
+            salesOpportunityScore: input.salesOpportunityScore,
             addedAt: now,
             lastUpdatedAt: now,
             signals,
@@ -907,7 +941,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       callToAction: string;
       tone: EmailTone;
       status?: EmailDraftStatus;
-      source: "gemini" | "fallback";
+      source: "ollama" | "fallback";
       model?: string;
       warning?: string;
     }): EmailDraft => {
@@ -951,7 +985,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           makeActivity(
             "email_generated",
             `Email added to queue (${targetStatus})`,
-            `${draft.prospectName} (${input.source === "gemini" ? "Gemini AI" : "Template Fallback"}). Never sent automatically.`,
+            `${draft.prospectName} (${input.source === "ollama" ? "Ollama AI" : "Template Fallback"}). Never sent automatically.`,
             { prospectId: input.prospectId, campaignId: draft.campaignId }
           ),
           ...state.activities,
@@ -980,7 +1014,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       suggestedService: TargetService;
       masterTone: MasterEmailTone;
       subjectSuggestions?: string[];
-      source: "gemini" | "fallback";
+      source: "ollama" | "fallback";
       model?: string;
       warning?: string;
       isSavedDraft: boolean;
@@ -1074,7 +1108,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
                   input.isSavedDraft
                     ? "Master Prompt draft saved"
                     : "Master Prompt email generated",
-                  `${resultDraft.prospectName} (${input.masterTone}, ${input.source === "gemini" ? "Gemini AI" : "Fallback"}).`,
+                  `${resultDraft.prospectName} (${input.masterTone}, ${input.source === "ollama" ? "Ollama AI" : "Fallback"}).`,
                   { prospectId: input.prospectId, campaignId: input.campaignId }
                 ),
                 ...prev.activities,
@@ -1651,6 +1685,57 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [commit, pushToast]
   );
 
+  const saveDiscoveredBusinesses = useCallback(
+    (businesses: DiscoveredBusiness[]) => {
+      commit((prev) => ({
+        ...prev,
+        discoveredBusinesses: businesses,
+        discoveryJobs: prev.discoveryJobs ?? [],
+      }));
+    },
+    [commit]
+  );
+
+  const clearDiscoveredBusinesses = useCallback(() => {
+    commit((prev) => ({ ...prev, discoveredBusinesses: [], discoveryJobs: [] }));
+  }, [commit]);
+
+  const createQualifiedLeadsFromDiscovery = useCallback(
+    (businessIds: string[], threshold: number) => {
+      const chosen = (state.discoveredBusinesses ?? []).filter(
+        (business) => businessIds.includes(business.id) && business.confidence.total >= threshold
+      );
+      const inputs = chosen.map((business) => ({
+        businessName: business.businessName,
+        industry: business.industry,
+        businessCategory: business.businessCategory,
+        location: business.location,
+        country: business.country,
+        state: business.state,
+        city: business.city,
+        locality: business.locality,
+        website: business.website,
+        contactName: "",
+        contactRole: "",
+        contactEmail: business.email,
+        phone: business.phone,
+        companySize: "Not specified",
+        description: [business.cuisine, business.openingHours].filter(Boolean).join(" · ") || `${business.businessCategory} discovered from OpenStreetMap`,
+        targetService: "Local SEO & Google Ranking" as TargetService,
+        confidenceScore: business.confidence.total,
+        sourceDatasetName: "OpenStreetMap / Overpass",
+        source: "osm" as const,
+        sourceMetadata: business.sourceMetadata,
+        dataConfidence: business.confidence,
+        salesOpportunityScore: business.salesOpportunityScore,
+      }));
+      const result = addProspectsBatch(inputs);
+      if (result.created > 0) pushToast("Qualified leads created", `${result.created} discovered business(es) added to the existing lead dashboard.`);
+      return result;
+    },
+    [state.discoveredBusinesses, addProspectsBatch, pushToast]
+  );
+
   const loadFreshDemoData = useCallback(() => {
     const rawFresh = createInitialDemoState();
     const fresh: DemoState = {
@@ -1679,6 +1764,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       prospects: [],
       drafts: [],
       campaigns: [],
+      discoveredBusinesses: [],
+      discoveryJobs: [],
       activities: [
         makeActivity(
           "demo_reset",
@@ -1735,6 +1822,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         loadFreshDemoData,
         clearAllData,
         exportDemoSnapshot,
+        saveDiscoveredBusinesses,
+        clearDiscoveredBusinesses,
+        createQualifiedLeadsFromDiscovery,
       }}
     >
       {children}

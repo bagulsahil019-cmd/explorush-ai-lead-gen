@@ -34,7 +34,7 @@ import type {
   MasterEmailTone,
   Prospect,
 } from "@/types";
-import type { MasterPromptAction } from "@/lib/master-email-prompt";
+import type { MasterPromptAction } from "@/lib/master-email-prompt-ollama";
 import { AiSourceBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 
@@ -149,8 +149,8 @@ export default function CampaignMasterEmailsPage() {
   const [subject, setSubject] = useState("");
   const [body, setBody] = useState("");
   const [subjectSuggestions, setSubjectSuggestions] = useState<string[]>([]);
-  const [activeSource, setActiveSource] = useState<"gemini" | "fallback">(
-    aiStatus.geminiConfigured ? "gemini" : "fallback"
+  const [activeSource, setActiveSource] = useState<"ollama" | "fallback">(
+    aiStatus.ollamaConfigured ? "ollama" : "fallback"
   );
   const [lastWarning, setLastWarning] = useState<string | null>(null);
   const [loadingAction, setLoadingAction] = useState<MasterPromptAction | null>(
@@ -289,7 +289,7 @@ export default function CampaignMasterEmailsPage() {
       subject: string;
       body: string;
       subjectSuggestions?: string[];
-      source: "gemini" | "fallback";
+      source: "ollama" | "fallback";
       model?: string;
       warning?: string;
     };
@@ -353,7 +353,7 @@ export default function CampaignMasterEmailsPage() {
         });
         pushToast(
           action === "generate" ? "Email generated" : "Email updated",
-          `${selectedLead.businessName} (${data.source === "gemini" ? "Gemini AI" : "Fallback"}).`
+          `${selectedLead.businessName} (${data.source === "ollama" ? "Ollama AI" : "Fallback"}).`
         );
       }
     } catch (err) {
@@ -558,7 +558,7 @@ export default function CampaignMasterEmailsPage() {
                   Master Prompt Studio
                 </span>
                 <AiSourceBadge
-                  source={aiStatus.geminiConfigured ? "gemini" : "fallback"}
+                  source={aiStatus.ollamaConfigured ? "ollama" : "fallback"}
                 />
               </div>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-slate-500">

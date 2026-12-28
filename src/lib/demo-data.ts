@@ -1107,6 +1107,8 @@ Growth Strategist, Explorush`,
     campaigns,
     activities,
     settings,
+    discoveredBusinesses: [],
+    discoveryJobs: [],
     lastSavedAt: new Date().toISOString(),
   };
 }

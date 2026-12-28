@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { generateEmailWithGemini } from "@/lib/gemini";
+import { generateEmailWithOllama } from "@/lib/ollama-email";
 import type { EmailTone, Prospect } from "@/types";
 
 export async function POST(req: NextRequest) {
@@ -20,7 +20,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const result = await generateEmailWithGemini({
+    const result = await generateEmailWithOllama({
       prospect: body.prospect,
       tone: body.tone ?? "Consultative",
       senderName: body.senderName?.trim() || "Aarav Sharma",

@@ -98,7 +98,7 @@ export default function SettingsPage() {
           <DemoBadge label="Local Storage Mode" />
         </div>
         <p className="text-sm text-slate-500">
-          Manage your simulated sender identity, inspect server-side Gemini configuration, and load or reset demo data.
+          Manage your simulated sender identity, inspect server-side Ollama configuration, and load or reset demo data.
         </p>
       </div>
 
@@ -168,15 +168,15 @@ export default function SettingsPage() {
             </div>
             <div>
               <h2 className="text-base font-semibold text-slate-900">
-                Gemini AI Integration Status
+                Ollama AI Integration Status
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Reads <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px]">GEMINI_API_KEY</code> strictly on the server inside{" "}
+                Reads <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px]">OLLAMA_BASE_URL</code> and <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px]">OLLAMA_MODEL</code> strictly on the server inside{" "}
                 <code className="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[11px]">/api/generate-email</code>. Keys are never sent to the browser.
               </p>
             </div>
           </div>
-          {aiStatus.geminiConfigured ? (
+          {aiStatus.ollamaConfigured ? (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-200 whitespace-nowrap">
               <CheckCircle2 className="h-3.5 w-3.5" />
               Configured
@@ -194,13 +194,13 @@ export default function SettingsPage() {
             <ShieldCheck className="h-4 w-4 text-blue-600" />
             Active Engine: {aiStatus.model}
           </div>
-          {aiStatus.geminiConfigured ? (
+          {aiStatus.ollamaConfigured ? (
             <p>
-              Live Gemini API drafting is enabled. If an API call fails or times out, Explorush automatically falls back to its grounded template generator so demos never break.
+              Live Ollama drafting is enabled. If an API call fails or times out, Explorush automatically falls back to its grounded template generator so demos never break.
             </p>
           ) : (
             <p>
-              Running cleanly with the built-in grounded template fallback. To enable live Gemini generation locally, copy{" "}
+              Running cleanly with the built-in grounded template fallback. To enable live Ollama generation locally, copy{" "}
               <code className="font-mono bg-white px-1 py-0.5 rounded border border-slate-200">
                 .env.example
               </code>{" "}
@@ -210,7 +210,7 @@ export default function SettingsPage() {
               </code>
               , set{" "}
               <code className="font-mono bg-white px-1 py-0.5 rounded border border-slate-200">
-                GEMINI_API_KEY
+                OLLAMA_MODEL
               </code>
               , and restart the dev server.
             </p>

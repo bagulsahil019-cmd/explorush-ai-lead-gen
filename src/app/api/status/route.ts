@@ -1,19 +1,22 @@
 import { NextResponse } from "next/server";
 import { maskEmail, validateSmtpEnv } from "@/lib/smtp";
+import { getOllamaStatus } from "@/lib/ollama";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const geminiConfigured = Boolean(process.env.GEMINI_API_KEY?.trim());
-  const model = process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite";
-
+  const ollama = await getOllamaStatus();
   const smtp = validateSmtpEnv();
 
   return NextResponse.json({
-    geminiConfigured,
-    model: geminiConfigured ? model : "template-fallback",
-    mode: geminiConfigured ? "live-gemini" : "mock-fallback",
+    ollamaConfigured: ollama.configured,
+    ollamaReachable: ollama.reachable,
+    ollamaModel: ollama.model,
+    ollamaInstalledModels: ollama.installedModels,
+    ollamaError: ollama.error ?? null,
+    model: ollama.configured ? ollama.model : "template-fallback",
+    mode: ollama.reachable && ollama.configured ? "live-ollama" : "mock-fallback",
     emailSending: smtp.valid ? "smtp-ready" : "simulated-only",
     smtpConfigured: smtp.valid,
     smtpMissing: smtp.missing,

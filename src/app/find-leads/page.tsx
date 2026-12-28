@@ -45,6 +45,7 @@ import {
   type LeadCreationSummary,
 } from "@/components/leads/UploadedDatasetCard";
 import { MultiSelectFilter } from "@/components/leads/MultiSelectFilter";
+import { BusinessDiscoveryPanel } from "@/components/leads/BusinessDiscoveryPanel";
 import {
   loadUploadedDataset,
   mapIndustryValue,
@@ -806,6 +807,8 @@ export default function FindLeadsPage() {
           </button>
         </div>
       </div>
+
+      <BusinessDiscoveryPanel />
 
       {/* Extracted Uploaded Dataset Card (Independently Scrollable) */}
       {uploadedDataset && (

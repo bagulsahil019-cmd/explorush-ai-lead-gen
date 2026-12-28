@@ -1,6 +1,6 @@
 # Explorush — AI Lead Generation & Client Acquisition Platform (MVP Demo)
 
-An interactive, commercial-grade SaaS MVP demo built with **Next.js (App Router)**, **TypeScript**, **Tailwind CSS**, **Lucide React**, and **Recharts** to demonstrate how Explorush discovers prospects, audits websites, calculates transparent lead scores, drafts grounded outreach emails using Gemini (with automatic fallback), manages human-in-the-loop approvals, and tracks leads.
+An interactive SaaS MVP built with **Next.js (App Router)** and **TypeScript**. Explorush discovers local businesses from OpenStreetMap/Overpass, scores evidence deterministically, drafts grounded outreach through local Ollama (with automatic fallback), and keeps human approval before sending.
 
 > **Demo Disclaimer:** All prospect records, contact emails, website audits, campaign performance metrics, and email sending actions in this application are **simulated** for demonstration purposes. **No real emails are ever sent.**
 
@@ -19,11 +19,12 @@ An interactive, commercial-grade SaaS MVP demo built with **Next.js (App Router)
    - Timing: **10 pts**
    - Data Confidence: **10 pts**
    - Tiers: `Priority` (75–100), `Review` (50–74), `Deprioritise` (<50)
-5. **AI Email Generator (`/email-generator`)** — Server-side Next.js API route (`/api/generate-email`) that uses **Gemini API** via `GEMINI_API_KEY` when configured, or automatically falls back to a grounded template-based generator when no key is present. Produces subject line, email body, identified opportunity, suggested Explorush service, and CTA strictly from existing prospect/audit data.
+5. **AI Email Generator (`/email-generator`)** — Server-side Next.js API route (`/api/generate-email`) that uses Ollama `/api/chat` when configured, or automatically falls back to a grounded template-based generator. No AI secret is exposed to the browser.
 6. **Approval Queue (`/approvals`)** — Preview, Edit inline, Regenerate, Approve, Reject, Delete, and **Simulate Send** (updates status to `Email Sent (Demo)` with toast notification and activity log).
 7. **Campaigns (`/campaigns`)** — Create campaigns with name, industry, location, target service, and daily lead limit; track progress bars, pause/resume, delete, and compare simulated performance charts.
 8. **Analytics (`/analytics`)** — Pipeline funnel chart, lead score category radar chart, score tier distribution, industry average scores, and weekly velocity chart.
-9. **Settings (`/settings`)** — One-click **Load Demo Data**, clear local workspace, export JSON snapshot, inspect Gemini configuration status (never exposes API keys), and customize simulated sender defaults.
+9. **Settings (`/settings`)** — One-click **Load Demo Data**, clear local workspace, export JSON snapshot, inspect Ollama configuration status, and customize sender defaults.
+10. **Business Discovery (`/find-leads`)** — Search an OSM-compatible location with Nominatim, choose food/hospitality categories, query Overpass, view MapLibre markers, retain raw tags/source URLs, enrich public websites, score evidence, and create qualified leads in the existing CRM.
 
 ---
 
@@ -33,7 +34,7 @@ An interactive, commercial-grade SaaS MVP demo built with **Next.js (App Router)
 | --- | --- |
 | UI Navigation, Filtering, Sorting, CRM Statuses & Notes | **Fully functional** (persisted in `localStorage`) |
 | Transparent 100-pt Lead Scoring Engine | **Fully functional** (recalculates dynamically on audit/add) |
-| Gemini AI Email Generation | **Real server-side API call** when `GEMINI_API_KEY` is set; **automatic grounded template fallback** otherwise |
+| Ollama AI Email Generation | **Real server-side `/api/chat` call** when Ollama is configured; **automatic grounded template fallback** otherwise |
 | Business & Contact Directory | **Simulated demo data** (fictional `.demo` domains & emails) |
 | Website Audits & Broken Links | **Simulated deterministic checks** (not a live crawl) |
 | Email Sending | **Simulated only** (updates status to `Email Sent (Demo)`, no Gmail/SMTP connection) |
@@ -49,27 +50,32 @@ pnpm install
 ```
 *(You can also use `npm install` if preferred.)*
 
-### 2. Optional: Configure Gemini API Key
+### 2. Configure Ollama
 The demo works **immediately without any API key** using its built-in template fallback.
 
-To enable live Gemini email drafting:
+To enable local AI drafting, copy the example environment file:
 ```bash
 cp .env.example .env.local
 ```
 Edit `.env.local` and set your server-side key:
 ```env
-GEMINI_API_KEY=your_gemini_api_key_here
-GEMINI_MODEL=gemini-3.5-flash-lite
+OLLAMA_BASE_URL=http://localhost:11434
+OLLAMA_MODEL=your-installed-model
+AI_PROVIDER=ollama
 ```
-> **Security Note:** Never prefix the key with `NEXT_PUBLIC_`. It is only read inside `src/lib/gemini.ts` via the server-side API route `src/app/api/generate-email/route.ts`.
+Ollama is accessed only by server routes. Do not expose port `11434` publicly; for a deployed frontend, set `OLLAMA_BASE_URL` to a private server-side inference endpoint or keep the local fallback.
 
-### 3. Run locally
+### 3. Discovery configuration
+
+The discovery engine uses public Nominatim and Overpass endpoints by default. Keep searches targeted, respect their usage policies, and use a self-hosted Overpass/Nominatim service for higher volume. Configure `OVERPASS_API_URL`, `NOMINATIM_BASE_URL`, and a descriptive `OSM_USER_AGENT` in `.env.local`.
+
+### 4. Run locally
 ```bash
 pnpm dev
 ```
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
-### 4. Production build check
+### 5. Production build check
 ```bash
 pnpm typecheck
 pnpm build
@@ -102,7 +108,8 @@ pnpm start
     │   └── api/
     │       ├── status/route.ts       # AI configuration check (boolean only)
     │       ├── audit/route.ts        # Simulated website audit endpoint
-    │       └── generate-email/route.ts # Gemini API + grounded fallback
+    │       ├── generate-email/route.ts # Ollama API + grounded fallback
+    │       └── discovery/              # Nominatim, Overpass, enrichment routes
     ├── components/
     │   ├── layout/AppShell.tsx
     │   ├── prospects/ProspectDetailDrawer.tsx
@@ -113,7 +120,11 @@ pnpm start
     ├── lib/
     │   ├── auditor.ts                # Simulated website audit engine
     │   ├── demo-data.ts              # 14 preloaded demo businesses & extra catalog
-    │   ├── gemini.ts                 # Gemini API module + template fallback
+    │   ├── ollama.ts                 # Ollama connectivity, chat, timeout, JSON parsing
+    │   ├── ollama-email.ts           # Grounded email generation + fallback
+    │   ├── discovery.ts              # OSM category mapping, geocoding, Overpass adapter
+    │   ├── enrichment.ts             # Respectful public website enrichment
+    │   └── confidence.ts             # Deterministic 100-point data confidence model
     │   ├── scoring.ts                # Transparent 100-pt scoring model
     │   ├── storage.ts                # Browser localStorage persistence
     │   └── utils.ts                  # Helpers & status style maps

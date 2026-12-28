@@ -72,12 +72,12 @@ export function DemoBadge({
   );
 }
 
-export function AiSourceBadge({ source }: { source: "gemini" | "fallback" }) {
-  if (source === "gemini") {
+export function AiSourceBadge({ source }: { source: "ollama" | "fallback" }) {
+  if (source === "ollama") {
     return (
       <span className="inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-blue-50 to-violet-50 px-2.5 py-0.5 text-[11px] font-semibold text-violet-700 ring-1 ring-inset ring-violet-200 whitespace-nowrap">
         <Sparkles className="h-3 w-3" />
-        Gemini AI
+        Ollama AI
       </span>
     );
   }

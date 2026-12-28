@@ -209,15 +209,15 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span
               className={cn(
                 "h-2 w-2 rounded-full",
-                aiStatus.geminiConfigured
+                aiStatus.ollamaConfigured
                   ? "bg-emerald-400 shadow-[0_0_8px_#34d399]"
                   : "bg-amber-400"
               )}
             />
           </div>
           <p className="mt-1 text-[11px] text-slate-400 leading-snug">
-            {aiStatus.geminiConfigured
-              ? `Gemini live (${aiStatus.model})`
+            {aiStatus.ollamaConfigured
+              ? `Ollama live (${aiStatus.model})`
               : "Template fallback active"}
           </p>
           <Link

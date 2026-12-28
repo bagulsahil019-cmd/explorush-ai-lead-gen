@@ -22,7 +22,7 @@ export function EmailPreviewCard({
   identifiedOpportunity: string;
   suggestedService: string;
   callToAction: string;
-  source: "gemini" | "fallback";
+  source: "ollama" | "fallback";
   status?: EmailDraft["status"];
 }) {
   return (

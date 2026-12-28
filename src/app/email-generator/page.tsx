@@ -35,7 +35,7 @@ interface GeneratedResult {
   identifiedOpportunity: string;
   suggestedService: TargetService;
   callToAction: string;
-  source: "gemini" | "fallback";
+  source: "ollama" | "fallback";
   model?: string;
   warning?: string;
 }
@@ -159,8 +159,8 @@ function EmailGeneratorInner() {
       setEditedBody(data.body);
       setPreviewMode("edit");
       pushToast(
-        data.source === "gemini"
-          ? "Draft generated via Gemini AI"
+        data.source === "ollama"
+          ? "Draft generated via Ollama AI"
           : "Draft generated via Template Fallback",
         `Review or edit before clicking Add to Queue for ${prospect.businessName}.`
       );
@@ -241,7 +241,7 @@ function EmailGeneratorInner() {
                 AI Email Generator
               </h1>
               <AiSourceBadge
-                source={aiStatus.geminiConfigured ? "gemini" : "fallback"}
+                source={aiStatus.ollamaConfigured ? "ollama" : "fallback"}
               />
             </div>
             <p className="text-sm text-slate-500">
@@ -522,9 +522,9 @@ function EmailGeneratorInner() {
             <ShieldCheck className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
             <span>
               <strong>API Safety:</strong>{" "}
-              {aiStatus.geminiConfigured
-                ? `Gemini API key is read strictly server-side via GEMINI_API_KEY (${aiStatus.model}).`
-                : "No GEMINI_API_KEY detected in environment — using deterministic template fallback automatically. No API key is required for the demo."}
+              {aiStatus.ollamaConfigured
+                ? `Ollama is configured server-side with ${aiStatus.model}; the local inference endpoint is never exposed to the browser.`
+                : "Ollama is not configured or reachable — using deterministic template fallback automatically."}
             </span>
           </div>
         </div>

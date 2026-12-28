@@ -150,6 +150,97 @@ export interface Prospect {
   hasLinkedIn: boolean;
   timingSignal: "high" | "medium" | "low";
   dataCompleteness: number; // 0-100
+  source?: "manual" | "csv" | "osm";
+  sourceMetadata?: DiscoverySourceMetadata;
+  dataConfidence?: DataConfidenceScore;
+  salesOpportunityScore?: number;
+}
+
+export type EnrichmentEmailStatus =
+  | "not_found"
+  | "discovered"
+  | "syntax_valid"
+  | "verification_inconclusive"
+  | "independently_verified"
+  | "invalid";
+
+export interface DataConfidenceScore {
+  total: number;
+  components: {
+    businessIdentity: number;
+    phoneValidity: number;
+    websiteValidity: number;
+    businessEmailValidity: number;
+    addressAccuracy: number;
+    sourceConsistency: number;
+  };
+  reasons: string[];
+  emailStatus: EnrichmentEmailStatus;
+  calculatedAt: string;
+}
+
+export interface DiscoverySourceMetadata {
+  osmId: string;
+  osmElementType: "node" | "way" | "relation";
+  sourceUrl: string;
+  originalTags: Record<string, string>;
+  coordinates: { lat: number; lon: number };
+  enrichment?: {
+    sourceUrls: string[];
+    socialLinks: string[];
+    extractedEmail?: string;
+    extractedPhone?: string;
+    emailStatus: EnrichmentEmailStatus;
+  };
+}
+
+export interface DiscoveryRegion {
+  displayName: string;
+  lat: number;
+  lon: number;
+  south: number;
+  west: number;
+  north: number;
+  east: number;
+  radiusKm?: number;
+  boundaryGeoJson?: unknown;
+}
+
+export interface DiscoveredBusiness {
+  id: string;
+  businessName: string;
+  businessCategory: string;
+  industry: Industry;
+  location: string;
+  country?: string;
+  state?: string;
+  city: string;
+  locality?: string;
+  postalCode?: string;
+  address?: string;
+  website: string;
+  phone: string;
+  email: string;
+  openingHours?: string;
+  cuisine?: string;
+  latitude: number;
+  longitude: number;
+  confidence: DataConfidenceScore;
+  salesOpportunityScore: number;
+  sourceMetadata: DiscoverySourceMetadata;
+  discoveredAt: string;
+}
+
+export interface DiscoveryJob {
+  id: string;
+  status: "running" | "completed" | "partial" | "cancelled" | "failed";
+  region: DiscoveryRegion;
+  categories: string[];
+  total: number;
+  completed: number;
+  error?: string;
+  startedAt: string;
+  completedAt?: string;
 }
 
 export type EmailDraftStatus =
@@ -197,7 +288,7 @@ export interface EmailDraft {
   generatedFromMasterPrompt?: boolean;
   isSavedDraft?: boolean;
   status: EmailDraftStatus;
-  source: "gemini" | "fallback";
+  source: "ollama" | "fallback";
   model?: string;
   warning?: string;
   createdAt: string;
@@ -282,5 +373,7 @@ export interface DemoState {
   campaigns: Campaign[];
   activities: ActivityItem[];
   settings: DemoSettings;
+  discoveredBusinesses: DiscoveredBusiness[];
+  discoveryJobs: DiscoveryJob[];
   lastSavedAt: string;
 }

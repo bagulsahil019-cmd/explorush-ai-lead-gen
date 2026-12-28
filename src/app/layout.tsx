@@ -6,7 +6,7 @@ import { AppShell } from "@/components/layout/AppShell";
 export const metadata: Metadata = {
   title: "Explorush — AI Lead Generation & Client Acquisition Platform (Demo)",
   description:
-    "Interactive MVP demo showcasing prospect discovery, simulated website audits, transparent AI lead scoring, Gemini-powered outreach drafting, and email approval workflows.",
+    "Explorush business discovery and lead generation platform with local Ollama outreach drafting, OpenStreetMap discovery, transparent scoring, and approval workflows.",
 };
 
 export default function RootLayout({
